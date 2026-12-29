@@ -1,0 +1,44 @@
+{
+  "name": "dialogues",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free, open source interface elements for AI apps, for React and React Native.",
+  "license": "MIT",
+  "homepage": "https://dialogues.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tashfeenahmed/dialogues.git"
+  },
+  "bugs": "https://github.com/tashfeenahmed/dialogues/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run format:check && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "expo": "57.0.24",
+    "lucide-react": "1.81.0",
+    "lucide-react-native": "1.38.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-svg": "15.15.4",
+    "react-native-web": "0.21.2"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "vite": "8.3.1"
+  }
+}

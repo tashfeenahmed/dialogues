@@ -1,0 +1,130 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+.page {
+  --page: #f4f4f5;
+  --card: #fff;
+  --soft: #f4f4f5;
+  --text: #18181b;
+  --muted: #5f5f68;
+  min-height: 100vh;
+  padding: 40px clamp(16px, 4vw, 48px) 64px;
+  background: var(--page);
+  color: var(--text);
+}
+.page.dark {
+  --page: #0e0e10;
+  --card: #1a1a1d;
+  --soft: #2a2a2f;
+  --text: #f4f4f5;
+  --muted: #a6a6b0;
+  color-scheme: dark;
+}
+header,
+footer,
+.tools,
+[role='group'] {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  max-width: 1360px;
+  margin: 0 auto 28px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.tools {
+  gap: 20px;
+}
+[role='group'] {
+  gap: 10px;
+}
+.swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--page),
+    0 0 0 5px var(--muted);
+}
+.theme {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--text);
+  font: 500 14px system-ui;
+  cursor: pointer;
+}
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 24px;
+  background: var(--card);
+}
+.stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 168px;
+  padding: 28px 28px 12px;
+}
+footer {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 12px 22px;
+}
+h2 {
+  font-size: 14px;
+  font-weight: 500;
+}
+select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+  font: 13px system-ui;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

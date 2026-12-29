@@ -1,0 +1,6 @@
+export { DialoguesComponent } from './components'
+export { ActionIcon } from './action-icon'
+export { actionNames, type ActionName } from './icon-paths'
+export { agentShapes, type AgentShape } from './agent-styles'
+export { base, catalog, type Entry, type Foundation, type Id, type Settings } from './catalog'
+export type { Props as DialoguesProps } from './types'

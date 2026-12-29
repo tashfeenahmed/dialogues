@@ -1,0 +1,40 @@
+name: Bug report
+description: A component looks wrong or does not work
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: WakeSlider
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - React (web)
+        - React Native, iOS
+        - React Native, Android
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened
+      description: Give the steps, what you expected and what you saw. A screenshot or a short video helps.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest example that shows the problem.
+      render: tsx
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: React 19.2, React Native 0.86, Safari 27

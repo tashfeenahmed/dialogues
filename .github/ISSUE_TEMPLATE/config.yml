@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://dialogues.dev/docs
+    about: Setup, theming and accessibility guides
+  - name: Pro and Team support
+    url: https://dialogues.dev/support
+    about: Questions about an order, a license or a paid component
