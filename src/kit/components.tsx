@@ -16,7 +16,7 @@ import {
   type Settings,
 } from './catalog'
 import { Checkbox, Slider, Switch } from './controls'
-import { ActionButton, FieldInput, Initials, actionIcons, fieldIcons, useTokens } from './elements'
+import { ActionButton, FieldInput, Initials, actionIcons, fieldIcons, useTokens, fixed } from './elements'
 import { actionNames } from './icon-paths'
 import { Like } from './like'
 import { Motion, moves } from './motion'
@@ -305,7 +305,9 @@ function Control({
       return (
         <View style={variant === 2 ? card : column}>
           <View style={row}>
-            {variant === 0 && <Volume2 size={16 * m.scale} strokeWidth={s.weight} color={c.accent} />}
+            {variant === 0 && (
+              <Volume2 size={16 * m.scale} strokeWidth={s.weight} color={c.accent} style={fixed} />
+            )}
             {write(label, true, c.text, 1, { flex: 1 })}
             {write(amount + (variant === 3 ? ' / 100' : '%'), true, c.accentText)}
           </View>

@@ -13,7 +13,7 @@ const segmenter =
 // number of spans. Never split a grapheme or hide the accessible name.
 export function Shimmer({ s, dark, paused }: ShimmerProps) {
   const { base, high, stops, duration, style } = shimmerProfile(s, dark)
-  const clock = useCycle(duration, paused, 0.42)
+  const clock = useCycle(duration, paused, 0.42, false)
   const spans = useMemo(() => {
     const label = s.label || ' '
     const pieces =

@@ -33,6 +33,8 @@ export function SliderInput({
         position: 'absolute',
         inset: 0,
         borderRadius: focusRadius,
+        // Without an inset the artwork reaches both ends, so move the focus ring away from it.
+        outlineOffset: inset ? undefined : 4,
         cursor: disabled ? 'default' : 'pointer',
         touchAction: 'none',
         userSelect: 'none',

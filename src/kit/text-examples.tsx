@@ -1,5 +1,5 @@
 import { chartInk } from './chart-colors'
-import { markerColors } from './colors'
+import { markerColors, shades } from './colors'
 import { useState, type ReactNode } from 'react'
 import { View, Text, TextInput, Animated, Platform, type TextStyle, type ViewStyle } from 'react-native'
 import Svg, { Path, Circle } from 'react-native-svg'
@@ -18,11 +18,16 @@ import { mix, contrast } from './catalog'
 import { Tap, CopyAction, useExample, numeric, mono, type Example, type UI } from './shared'
 import { SyntaxText } from './syntax-text'
 import { PageDotsExample } from './page-dots'
+import { webKeys } from './accessibility'
 import { useMotionValue, Pop } from './transitions'
 import { paintTransition } from './interaction'
 
 const linkOffset = (
   Platform.OS === 'web' ? { textUnderlineOffset: 4, textDecorationThickness: 1 } : {}
+) as TextStyle
+// Nested native text cannot take padding, so the rounded box is for the web.
+const highlightBox = (
+  Platform.OS === 'web' ? { paddingHorizontal: 4, borderRadius: 5, boxDecorationBreak: 'clone' } : {}
 ) as TextStyle
 export const samples = [6, 9, 7, 13, 16, 12, 10, 15, 12, 17, 19, 15, 20, 25, 22, 28]
 export function Trend({
@@ -44,7 +49,7 @@ export function Trend({
   const data = values.filter(Number.isFinite).slice(0, 128)
   if (data.length < 2) return <Text style={u.caption}>No trend data</Text>
   const min = Math.min(...data),
-    span = Math.max(1, Math.max(...data) - min)
+    span = Math.max(...data) - min || 1
   const points = data.map((n, i) => [
     4 + ((w - 8) * i) / (data.length - 1),
     h - 6 - ((n - min) / span) * (h - 12),
@@ -152,6 +157,10 @@ export function TextExamples(p: Example) {
           accessibilityRole="link"
           label={label}
           act={() => report(label)}
+          // A link without an address gets no Enter key from the browser.
+          {...webKeys((event) => {
+            if (event.key === 'Enter') report(label)
+          })}
           hoverStyle={{ opacity: 0.7 }}
           style={{
             gap: m.space(1),
@@ -278,6 +287,7 @@ export function TextExamples(p: Example) {
               backgroundColor: v === 2 ? c.accent : v === 1 ? 'transparent' : c.tint,
               ...(v === 3 && markerColors(c, !!p.dark)),
               textDecorationLine: v === 1 ? 'underline' : 'none',
+              ...(v !== 1 && highlightBox),
             }}
           >
             {label}
@@ -295,7 +305,7 @@ export function TextExamples(p: Example) {
               height: v === 2 ? d * 1.6 : d,
               borderRadius: m.corner(d),
               borderWidth: 1,
-              borderColor: c.text + '21',
+              borderColor: c.text + '33',
               backgroundColor: s.accent,
               overflow: 'hidden',
               flexDirection: 'row',
@@ -304,15 +314,12 @@ export function TextExamples(p: Example) {
             }}
           >
             {v === 1 &&
-              [0.12, 0.32, 0.6, 1].map((t) => (
-                <View
-                  key={t}
-                  style={{ flex: 1, height: '100%', backgroundColor: mix(c.surface, s.accent, t) }}
-                />
+              shades(s.accent, [0.12, 0.32, 0.6, 1]).map((tone, i) => (
+                <View key={i} style={{ flex: 1, height: '100%', backgroundColor: tone }} />
               ))}
             {v === 3 && icon(Check, contrast(s.accent))}
           </View>
-          <View style={{ gap: m.space(0.5), alignItems: v === 2 ? 'center' : 'flex-start' }}>
+          <View style={{ gap: m.space(0.5), alignItems: v === 2 ? 'center' : 'flex-start', flexShrink: 1 }}>
             {plain}
             <Text selectable style={{ ...caption, fontFamily: mono }}>
               {s.accent.toUpperCase()}

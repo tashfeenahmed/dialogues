@@ -10,6 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 
+import { focusRegion } from './accessibility'
 import { usePointerHover } from './interaction'
 
 // One preference subscription for the entire kit, including all gallery previews.
@@ -242,11 +243,11 @@ export function Swap({
       restoreFocus.current = false
       if (document.activeElement === document.body) {
         const node = frame.current as unknown as HTMLElement | null
-        node
-          ?.querySelector<HTMLElement>(
-            'input:not(:disabled), textarea:not(:disabled), [tabindex="0"]:not(:disabled)',
-          )
-          ?.focus()
+        const next = node?.querySelector<HTMLElement>(
+          'input:not(:disabled), textarea:not(:disabled), [tabindex="0"]:not(:disabled)',
+        )
+        if (next) next.focus()
+        else if (node) focusRegion(node)
       }
     }
   }, [children, current, reduced])

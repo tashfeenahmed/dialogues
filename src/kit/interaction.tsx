@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Platform, Pressable, type ViewProps, type ViewStyle } from 'react-native'
 
 // Only interpolate paint. Layout and the selection/press animations keep
@@ -50,12 +50,42 @@ type Props = Omit<ComponentProps<typeof Pressable>, 'children'> & {
 
 // Keep feedback local to the target, including when a pointer is attached
 // to a native device. Forward the real pressable ref for keyboard navigation.
-export function HoverPressable({ hoverStyle, style, children, onHoverIn, onHoverOut, ...props }: Props) {
+export function HoverPressable({
+  hoverStyle,
+  style,
+  children,
+  onHoverIn,
+  onHoverOut,
+  onFocus,
+  onBlur,
+  ...props
+}: Props) {
   const [inside, setInside] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const node = useRef<HTMLElement>(null)
   const hovered = inside && !props.disabled
+  // A browser drops the focus of a button that turns off after its own press. Such a button stays in
+  // place for the keyboard, does nothing and tells screen readers that it is off.
+  const held = Platform.OS === 'web' && !!props.disabled && focus
+  useLayoutEffect(() => {
+    if (!held) return
+    const element = node.current
+    element?.setAttribute('aria-disabled', 'true')
+    return () => element?.removeAttribute('aria-disabled')
+  }, [held])
   return (
     <Pressable
       {...props}
+      {...(held ? { disabled: false, onPress: undefined, onLongPress: undefined } : {})}
+      onFocus={(event) => {
+        node.current = event.currentTarget as unknown as HTMLElement
+        setFocus(true)
+        onFocus?.(event)
+      }}
+      onBlur={(event) => {
+        setFocus(false)
+        onBlur?.(event)
+      }}
       accessibilityState={
         Platform.OS === 'web'
           ? props.accessibilityState
@@ -76,6 +106,7 @@ export function HoverPressable({ hoverStyle, style, children, onHoverIn, onHover
         props['aria-pressed'] === undefined ? pressableTransition : toggleTransition,
         typeof style === 'function' ? style(state) : style,
         hovered && !state.pressed && hoverStyle,
+        held && { cursor: 'auto' },
       ]}
     >
       {typeof children === 'function' ? ({ pressed }) => children({ hovered, pressed }) : children}

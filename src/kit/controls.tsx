@@ -51,6 +51,8 @@ function Toggle(
   const outlined = v === 2
   const tinted = !sw && v === 1
   const ink = outlined || tinted ? c.accentText : c.onAccent
+  // The resting thumb is light in the light theme, so the switch does not read as on.
+  const rest = props.dark ? contrast(c.track) : c.surface
   const toggle = () => {
     if (!disabled) onChange(!value)
   }
@@ -125,7 +127,7 @@ function Toggle(
               <Text
                 aria-hidden
                 style={{
-                  ...text(true, value ? ink : contrast(c.track), -4),
+                  ...text(true, value ? ink : rest, -4),
                   position: 'absolute',
                   left: value ? w * 0.18 : w * 0.63,
                   lineHeight: h,
@@ -141,7 +143,7 @@ function Toggle(
                 width: h - 4,
                 height: h - 4,
                 borderRadius: Math.max(0, round - 2),
-                backgroundColor: value ? ink : outlined ? c.muted : contrast(c.track),
+                backgroundColor: value ? ink : outlined ? c.muted : rest,
                 boxShadow: '0 1px 3px #0003',
                 transform: [
                   { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, w - h] }) },

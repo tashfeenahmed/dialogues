@@ -1,15 +1,19 @@
 import { useState, useEffect, useRef, type ReactNode, type ComponentProps } from 'react'
 import { Platform, Clipboard, type ViewStyle, type TextStyle } from 'react-native'
 import type { LucideIcon } from 'lucide-react-native'
-import { ActionButton, useTokens, fieldStyle } from './elements'
+import { ActionButton, useTokens, fieldStyle, fixed } from './elements'
 import { useFieldContrast } from './field-contrast'
 import { HoverPressable } from './interaction'
-import { hoverFill } from './colors'
+import { hoverFill, mix } from './colors'
 import type { Settings } from './catalog'
 import type { Props } from './types'
 
 export type Example = Props & { s: Settings }
-export const mono = Platform.OS === 'ios' ? 'Menlo' : 'monospace'
+export const mono = Platform.select({
+  web: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  ios: 'Menlo',
+  default: 'monospace',
+})
 export const numeric: TextStyle = { fontVariant: ['tabular-nums'] }
 
 export const center: ViewStyle = { alignItems: 'center', justifyContent: 'center' }
@@ -33,8 +37,10 @@ export function useExample(p: Example) {
     lineHeight: m.line + 4,
   }
   const caption = text(false, c.muted, -2)
+  // Dividers need more depth on a tinted panel.
+  const rule = v === 2 ? mix(c.tint, c.text, 0.12) : c.edge
   const icon = (Icon: LucideIcon, color = c.muted, size = m.icon) => (
-    <Icon size={size} color={color} strokeWidth={s.weight} />
+    <Icon size={size} color={color} strokeWidth={s.weight} style={fixed} />
   )
   const report = (value: string | number | boolean) => p.onAction?.(value)
   const highContrast = useFieldContrast()
@@ -56,6 +62,7 @@ export function useExample(p: Example) {
     icon,
     title,
     caption,
+    rule,
     tokens,
     row,
     between,

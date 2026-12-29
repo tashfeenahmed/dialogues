@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import { Animated, AppState, Easing, Platform } from 'react-native'
 
 // One clock per indicator. Resume at the same phase on pause, foreground and speed changes.
-export function useCycle(duration: number, paused: boolean, still = 0.36) {
+// Text colors inside a sentence have no native view of their own, so they need the JS driver.
+export function useCycle(
+  duration: number,
+  paused: boolean,
+  still = 0.36,
+  useNativeDriver = Platform.OS !== 'web',
+) {
   const [clock] = useState(() => new Animated.Value(still))
   useEffect(() => {
     if (paused) return
@@ -17,7 +23,7 @@ export function useCycle(duration: number, paused: boolean, still = 0.36) {
         toValue: 1,
         duration: (1 - from) * duration,
         easing: Easing.linear,
-        useNativeDriver: Platform.OS !== 'web',
+        useNativeDriver,
         isInteraction: false,
       }).start(({ finished }) => {
         if (finished && !disposed) play(1)
@@ -33,6 +39,6 @@ export function useCycle(duration: number, paused: boolean, still = 0.36) {
       sub.remove()
       clock.stopAnimation()
     }
-  }, [clock, duration, paused])
+  }, [clock, duration, paused, useNativeDriver])
   return clock
 }

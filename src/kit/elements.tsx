@@ -1,7 +1,7 @@
 import type { InputRef, ViewRef } from './refs'
 import { ActionIcon } from './action-icon'
 import type { ActionName } from './icon-paths'
-import { webAria } from './accessibility'
+import { keepFocus, webAria } from './accessibility'
 import { useRef, type RefObject, useState, type Ref } from 'react'
 import { PortraitSheet } from './portraits'
 import { Platform, Text, Pressable, TextInput, View, type TextStyle, type ViewStyle } from 'react-native'
@@ -128,19 +128,28 @@ export function metrics(f: Foundation, native = Platform.OS !== 'web') {
   }
 }
 
+// Icons keep their size when a long label takes the free space.
+export const fixed = { flexShrink: 0 } as const
+const webRing = (color: string) =>
+  ({ outlineColor: color, outlineOffset: 2, outlineStyle: 'solid', outlineWidth: 2 }) as ViewStyle
+
 type StyleProps = { tokens: Foundation; dark?: boolean; nativeSize?: boolean }
 export function useTokens({ tokens, dark = false, nativeSize }: StyleProps) {
   const c = palette(dark, tokens.accent),
     m = metrics(tokens, nativeSize)
-  const text = (bold = false, color = c.text, delta = 0): TextStyle => ({
-    fontFamily: family(tokens.font, bold),
-    fontWeight: bold ? (Platform.OS === 'web' || tokens.font === 'System' ? '500' : '600') : '400',
-    fontSize: m.type + delta,
-    letterSpacing: -0.09,
-    color,
-    lineHeight: m.line + delta,
-    flexShrink: 1,
-  })
+  const text = (bold = false, color = c.text, delta = 0): TextStyle => {
+    // Secondary text stays at 11px or more, unless the chosen type size is smaller.
+    const step = Math.max(delta, Math.min(0, 11 - m.type))
+    return {
+      fontFamily: family(tokens.font, bold),
+      fontWeight: bold ? (Platform.OS === 'web' || tokens.font === 'System' ? '500' : '600') : '400',
+      fontSize: m.type + step,
+      letterSpacing: -0.09,
+      color,
+      lineHeight: m.line + step,
+      flexShrink: 1,
+    }
+  }
   return { c, m, text }
 }
 export function ActionButton(
@@ -171,7 +180,7 @@ export function ActionButton(
     ink = contrast(c.accent)
   const fg = strong ? ink : v === 1 ? c.accentText : p.quiet ? c.muted : c.text
   const fill = [c.accent, c.tint, c.surface, 'transparent'][v]
-  const glyph = Icon && <Icon color={fg} size={m.icon} strokeWidth={p.tokens.weight} />
+  const glyph = Icon && <Icon color={fg} size={m.icon} strokeWidth={p.tokens.weight} style={fixed} />
   const staticIcon = Icon && p.animateIcon ? <Swap identity={Icon.displayName ?? label}>{glyph}</Swap> : glyph
   return (
     <HoverPressable
@@ -212,11 +221,14 @@ export function ActionButton(
         maxWidth: '100%',
         opacity: disabled ? 0.5 : 1,
         transform: [{ translateY: pressed ? 1 : 0 }],
-        boxShadow: focus
-          ? '0 0 0 2px ' + c.surface + ', 0 0 0 4px ' + c.accent
-          : v === 3 || pressed
-            ? undefined
-            : c.actionShadow,
+        boxShadow:
+          focus && Platform.OS !== 'web'
+            ? '0 0 0 2px ' + c.surface + ', 0 0 0 4px ' + c.accent
+            : v === 3 || pressed
+              ? undefined
+              : c.actionShadow,
+        // One ring on the web, in place of the browser's own.
+        ...(focus && Platform.OS === 'web' ? webRing(c.accent) : {}),
         ...p.style,
       })}
     >
@@ -316,6 +328,8 @@ export function FieldInput(
     inputRef?: RefObject<InputRef | null>
     required?: boolean
     email?: boolean
+    /** Lets a password manager suggest a password instead of filling a saved one. */
+    newPassword?: boolean
     placeholder?: string
     errorId?: string
     errorMessage?: string
@@ -368,7 +382,9 @@ export function FieldInput(
         })}
         accessibilityHint={p.error ? p.errorMessage : p.required ? 'Required' : undefined}
         keyboardType={p.email ? 'email-address' : undefined}
-        autoComplete={p.email ? 'email' : secret ? 'current-password' : undefined}
+        autoComplete={
+          p.email ? 'email' : secret ? (p.newPassword ? 'new-password' : 'current-password') : undefined
+        }
         underlineColorAndroid="transparent"
         value={value}
         onChangeText={p.onChange}
@@ -378,6 +394,7 @@ export function FieldInput(
         autoCapitalize="none"
         autoCorrect={false}
         onSubmitEditing={p.onSubmit}
+        {...(p.onSubmit && Platform.OS === 'web' ? keepFocus : {})}
         selectionColor={c.accent}
         secureTextEntry={secret && !reveal}
         onFocus={() => focused(true)}
@@ -410,7 +427,10 @@ export function FieldInput(
             hitSlop={m.hitSlop(clearStyle.height, clearStyle.width) ?? 5}
             accessibilityRole="button"
             accessibilityLabel="Clear"
-            onPress={() => p.onChange('')}
+            onPress={() => {
+              p.onChange('')
+              inputRef.current?.focus()
+            }}
           >
             <X size={m.icon} color={c.muted} strokeWidth={p.tokens.weight} />
           </HoverPressable>
@@ -419,7 +439,7 @@ export function FieldInput(
     </FieldFrame>
   )
 }
-// Only fictional sample identities get portraits. Keep actual user-entered names as initials.
+// Only fictional sample identities get portraits. Names from an app keep their initials.
 const portraits = new Map([
   ['Ari Park', 0],
   ['Mina Lee', 1],
@@ -427,11 +447,9 @@ const portraits = new Map([
   ['Mia Chen', 3],
   ['Sam Cole', 4],
   ['Alex Ray', 5],
-  ['Alex', 5],
   ['Jo Day', 6],
   ['Leo Tan', 7],
   ['Mira Chen', 8],
-  ['Mira', 8],
 ])
 export function Initials(
   p: StyleProps & {
@@ -441,13 +459,15 @@ export function Initials(
     index?: number
     variant?: number
     stack?: boolean
+    /** Turn off the sample portraits for names that come from an app. */
+    portrait?: boolean
   },
 ) {
   const { m, c, text } = useTokens(p),
     n = p.size,
     v = p.variant ?? 0,
     group = p.index !== undefined
-  const tile = group || v === 0 || p.decorative ? portraits.get(p.name) : undefined
+  const tile = p.portrait !== false && (group || v === 0 || p.decorative) ? portraits.get(p.name) : undefined
   const side = n - (group && p.stack ? 4 : v === 2 ? 2 : 0)
   // Crop each wider portrait uniformly at every size, with a little more room above the hair.
   const cell = side * 1.2
@@ -500,7 +520,8 @@ export function Initials(
         <Text
           style={{
             ...text(true, stacked || (!group && v === 0) ? contrast(bg) : c.text),
-            fontSize: Math.round(n * 0.35),
+            // Two initials stay readable in the smallest avatars.
+            fontSize: Math.round(Math.max(n * 0.35, Math.min(10, n * 0.42))),
             lineHeight: Math.round(n * 0.48),
             fontWeight: '600',
           }}

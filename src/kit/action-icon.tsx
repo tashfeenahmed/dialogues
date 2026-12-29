@@ -38,6 +38,7 @@ export const ActionIcon = memo(function ActionIcon({
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
+      style={{ flexShrink: 0 }}
     >
       <Path d={path} />
     </Svg>

@@ -54,6 +54,12 @@ export function readable(hex: string, dark: boolean, minimum = 4.5, surface = da
   return mix(hex, target, hi)
 }
 
+// Shades run from pale to full in both themes. A very light accent runs to a dark tone instead.
+export function shades(accent: string, steps: number[]) {
+  const from = luminance(accent) > 0.7 ? '#18181B' : '#FFFFFF'
+  return steps.map((step) => mix(from, accent, step))
+}
+
 // The marker is more saturated than a normal tinted surface.
 export function markerColors(c: ReturnType<typeof palette>, dark: boolean) {
   const backgroundColor = mix(c.surface, c.accent, 0.19)
@@ -67,9 +73,9 @@ function makePalette(dark: boolean, source: string) {
   return {
     bg: dark ? '#181818' : '#F6F6F6',
     surface,
-    soft: dark ? '#292929' : '#F2F2F2',
+    soft: dark ? '#292929' : '#EDEDED',
     raised: dark ? '#303030' : '#FFFFFF',
-    track: dark ? '#979797' : '#777777',
+    track: dark ? '#979797' : '#757575',
     edge: dark ? '#303030' : '#E7E7E7',
     outline: dark ? '#858585' : '#808080',
     fieldEdge: dark ? '#494949' : '#CDCDCD',
@@ -81,7 +87,7 @@ function makePalette(dark: boolean, source: string) {
     onAccent: contrast(accent),
     accentText: readable(wanted, dark, 4.55),
     danger: dark ? '#FF999F' : '#AD2336',
-    tint: mix(surface, wanted, dark ? 0.105 : 0.085),
+    tint: mix(surface, wanted, dark ? 0.105 : 0.11),
     actionShadow: dark
       ? 'inset 0 1px 0 #ffffff0f, inset 0 0 0 1px #ffffff08, 0 1px 1px #0000003d'
       : 'inset 0 1px 0 #ffffff18, 0 1px 2px #00000010',
